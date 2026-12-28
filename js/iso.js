@@ -253,9 +253,9 @@ export function createIso(canvas, bg) {
     const wash = (c, a) => { if (a > .01) { ctx.fillStyle = `rgba(${c},${a})`; ctx.fillRect(0, 0, ISO_W, ISO_H); } }; // logical coords: covers the house at any zoom
     wash('120,125,140', .16 * e.cloud * e.day); wash('255,150,60', .16 * e.golden); wash('14,18,58', .6 * dark);
     ctx.globalCompositeOperation = 'lighter';
-    if (e.day < .6) for (const b of boxes) {
-      if (SPRITES[b.o.type].glow !== 'lamp') continue;
-      const cx = b.box[0] + b.box[2] / 2, cy = b.box[1] + 6, a = .5 * (1 - e.day / .6);
+    for (const b of boxes) {
+      if (SPRITES[b.o.type].glow !== 'lamp' || !(b.o.powered ?? (e.day < .6))) continue;
+      const cx = b.box[0] + b.box[2] / 2, cy = b.box[1] + 6, a = Math.max(b.o.powered ? .25 : 0, .5 * (1 - e.day / .6));
       const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 46);
       g.addColorStop(0, `rgba(255,214,140,${a})`); g.addColorStop(1, 'rgba(255,214,140,0)');
       ctx.fillStyle = g; ctx.fillRect(cx - 46, cy - 46, 92, 92);
@@ -300,5 +300,6 @@ export function createIso(canvas, bg) {
   function panBy(dfx, dfy) { view.ox -= dfx * ISO_W / view.z; view.oy -= dfy * ISO_H / view.z; clamp(); }
   function reset() { view.z = 1; clamp(); }
 
-  return { fit, render, pick, floorAt, zoomAt, panBy, reset, view };
+  const bounds = id => boxes.find(b => b.o.id === id)?.box;
+  return { fit, render, pick, floorAt, zoomAt, panBy, reset, view, bounds };
 }

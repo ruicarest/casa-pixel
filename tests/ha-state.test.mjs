@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { environment, online, resolveDevice } from '../js/ha-state.js';
+import { equipment } from '../js/equipment.js';
+import { defaultObjects } from '../js/house.js';
+
+const item = key => equipment.find(d => d.key === key);
+const entity = (entity_id, state='off', attributes={}) => ({entity_id, state, attributes});
+function match(key, states, pref) {
+  return resolveDevice(item(key), states, pref);
+}
+
+test('map contains the expected objects without saving device states', () => {
+  const objs = defaultObjects();
+  for (const {key} of equipment) {
+    if (key !== 'ac') assert.ok(objs.some(o => o.type === (key === 'office' ? 'desk_side' : key)), key);
+  }
+  assert.equal(objs.some(o => 'entity_id' in o || 'powered' in o), false);
+});
+test('shopping list, robot and humidity match real HA domains', () => {
+  const states = [entity('todo.lista_de_compras','0'),entity('vacuum.roborock_q10_s5'),entity('humidifier.desumidificador')];
+  for (const [i,key] of ['fridge','vacuum','dehumidifier'].entries()) assert.equal(match(key, states).entity, states[i]);
+});
+test('ambiguous matches, missing devices and unrelated switches stay unbound', () => {
+  const states = [entity('light.ikea_a'), entity('light.ikea_b'), entity('switch.garage')];
+  assert.equal(match('office',states).linked,false);
+  assert.equal(match('heater',states).linked,false);
+  assert.equal(match('office',states,'light.ikea_b').entity,states[1]);
+  assert.equal(match('office',states.slice(0,1),'light.ikea_b').entity,undefined);
+  assert.equal(match('office',states,'switch.garage').entity,undefined);
+  assert.equal(online(entity('vacuum.rob','unavailable')),false);
+});
+test('oven is restricted to sensors', () => {
+  const states = [entity('sensor.oven_operation_state'),entity('switch.oven'),entity('sensor.oven_temperature')];
+  assert.equal(match('k_oven',states).entity,states[0]);
+  assert.equal(match('k_oven',states,'switch.oven').entity,undefined);
+});
+test('ambient light and rain come from HA with sensible fallbacks', () => {
+  const env = environment(entity('sun.sun','below_horizon',{elevation:-35}),entity('weather.home','pouring',{temperature:12}));
+  assert.equal(env.kind,'rain'); assert.equal(env.temp,12); assert.equal(env.day,0);
+  assert.equal(environment().temp,null);
+});
+
+import { keepLink } from '../js/ha-state.js';
+test('Keep shortcuts accept only direct HTTPS notes without extra parameters', () => {
+  for (const link of ['https://keep.google.com/#LIST/example', 'https://keep.google.com/u/0/#NOTE/demo']) {
+    assert.equal(keepLink(link), link);
+  }
+  for (const link of ['https://keep.google.com.example.org/#LIST/example', 'javascript:example',
+      'https://keep.google.com/#LIST/example?tracking=foo', 'https://keep.google.com/', null]) {
+    assert.equal(keepLink(link), '');
+  }
+});

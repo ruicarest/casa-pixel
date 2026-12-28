@@ -1,0 +1,50 @@
+// Pure projection of HA state. The public plant tracker does not import this module.
+export const online = entity => !!entity && !['unavailable', 'unknown'].includes(entity.state);
+
+const match = {
+  fridge: /shopping.list|lista.de.compras/i,
+  vacuum: /roborock|q10/i,
+  heater: /xiaomi|zhimi|aquecedor|space.heater/i,
+  office: /ikea|tr.dfri|quarto.do.meio|escrit.rio/i,
+  dehumidifier: /dehumidifier|desumidificador|comfee/i,
+  ac: /jocel|ar.condicionado/i,
+  k_oven: /oven|forno/i,
+};
+
+export function resolveDevice(item, states, preference) {
+  const options = Object.values(states).filter(e => item.domains.includes(e.entity_id.split('.')[0]));
+  const describe = e => e.entity_id + ' ' + (e.attributes.friendly_name || '');
+  const matching = options.filter(e => match[item.key].test(describe(e)));
+  const target = item.key === 'k_oven'
+    ? matching.filter(e => /operation.state|estado.de.funcionamento/i.test(describe(e)))
+    : matching;
+  // Never substitute another appliance if the assigned one drops off the network.
+  const entity = preference ? options.find(e => e.entity_id === preference)
+    : target.length === 1 ? target[0] : undefined;
+  return { entity, options, linked: !!entity || !!preference };
+}
+
+export function environment(sun, weather) {
+  const a = weather?.attributes || {};
+  const code = weather?.state;
+  const kind = ({
+    rainy: 'rain', pouring: 'rain', lightning: 'storm', 'lightning-rainy': 'storm',
+    snowy: 'snow', 'snowy-rainy': 'snow', fog: 'fog', cloudy: 'cloudy',
+  })[code] || 'clear';
+  const angle = sun?.attributes.elevation;
+  const clamp = n => Math.min(1, Math.max(0, n));
+  return {
+    day: Number.isFinite(angle) ? clamp((angle + 6) / 12) : sun?.state === 'below_horizon' ? 0 : 1,
+    golden: Number.isFinite(angle) ? clamp(1 - Math.abs(angle - 1) / 8) : 0,
+    temp: a.temperature_unit === '°F' ? (a.temperature - 32) / 1.8 : a.temperature ?? null,
+    cloud: a.cloud_coverage != null ? clamp(a.cloud_coverage / 100) : kind !== 'clear' ? .85 : code === 'partlycloudy' ? .42 : .08,
+    wind: a.wind_speed || 0, intensity: ['pouring', 'lightning-rainy'].includes(code) ? 1 : .55, kind,
+  };
+}
+
+// Only accept direct Google Keep note links. Never put the value in static files or URLs on Pages.
+export function keepLink(value) {
+  if (typeof value !== 'string') return '';
+  const link = value.trim();
+  return /^https:\/\/keep\.google\.com\/(?:u\/\d+\/)?#(?:LIST|NOTE)\/[a-zA-Z0-9_-]+$/.test(link) ? link : '';
+}

@@ -1,0 +1,13 @@
+.pins { position:absolute; inset:0; pointer-events:none; container-type:inline-size }
+.pins .pin {
+  position:absolute; transform:translate(-50%,-50%); pointer-events:auto; display:grid;
+  place-items:center; width:clamp(27px,5.5cqw,38px); aspect-ratio:1; min-height:0; padding:0;
+  background:#251d2f; color:#fff1cc; border:2px solid #e3c28b; border-radius:50%;
+  box-shadow:0 2px 0 #16101c,0 0 0 2px #19142073; cursor:pointer;
+}
+.pins .pin[hidden] {display:none}
+.pins .pin svg { width:65%; height:65% }
+.pins .pin[data-linked="true"] { border-color:#a6e9a7; color:#b6f9c2; background:#1b493c }
+.pins .pin:hover, .pins .pin:focus-visible, .pins .pin[aria-pressed="true"] {
+  background:#ffdf91; border-color:#fff1cc; color:#211829; z-index:2; box-shadow:0 0 0 4px #251d2fab
+}

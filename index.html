@@ -6,7 +6,8 @@
   <title>Casa Pixel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="pins.css">
 </head>
 <body>
   <header>
@@ -15,6 +16,8 @@
       <p id="summary"></p>
     </div>
     <div class="actions">
+      <button type="button" id="equipment" aria-pressed="false" aria-controls="smart-links">Equipamentos</button>
+      <a class="ha-link" href="http://homeassistant.local/casa-pixel" rel="noopener noreferrer" target="_blank">Home Assistant ↗</a>
       <button type="button" id="add">+ Planta</button>
       <button type="button" id="add-group">+ Grupo</button>
       <button type="button" id="edit" aria-pressed="false">Mover objetos</button>
@@ -22,10 +25,16 @@
     </div>
   </header>
 
+  <nav id="smart-links" hidden aria-label="Equipamentos">
+    <p>Abre o painel privado na rede de casa. Os estados e os controlos só aparecem no Home Assistant.</p>
+    <div class="actions"></div>
+  </nav>
+
   <main>
     <section class="stage">
       <div class="viewport">
         <canvas id="house" aria-label="Planta da casa em pixel art"></canvas>
+        <div class="pins" hidden></div>
         <div class="zoom">
           <button type="button" id="z-out" aria-label="Afastar">−</button>
           <button type="button" id="z-reset" aria-label="Repor zoom"><span id="z-level">100%</span></button>
@@ -59,6 +68,7 @@
       <h2 class="view-title">Vista 2.5D <span class="muted">experiência</span></h2>
       <div class="viewport">
         <canvas id="house3d" aria-label="A mesma casa em vista isométrica"></canvas>
+        <div class="pins" hidden></div>
         <div class="zoom">
           <button type="button" id="z3-out" aria-label="Afastar">−</button>
           <button type="button" id="z3-reset" aria-label="Repor zoom"><span id="z3-level">100%</span></button>
@@ -88,6 +98,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=15"></script>
 </body>
 </html>

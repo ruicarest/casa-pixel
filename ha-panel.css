@@ -39,6 +39,10 @@ aside {min-width:0; display:grid; gap:12px}
 #room,summary,label,#guide,details a {font-size:13px;color:var(--sub)}
 #reading {font-size:22px; color:var(--gold); margin:6px 0 10px;overflow-wrap:anywhere}
 #setpoint {color:var(--sub); font-size:14px; margin:-4px 0 12px}
+#oven-detail {margin:0 0 14px; font-size:14px}
+#oven-detail div {display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:7px 0; border-top:1px solid var(--line)}
+#oven-detail dt {color:var(--sub)}
+#oven-detail dd {margin:0; text-align:right; font-weight:600; font-variant-numeric:tabular-nums}
 .primary { padding:9px 13px; font-weight:600; color:#19291e; background:var(--mint); border-radius:8px; justify-content:center; width:100%; font-size:14px }
 .primary:hover {background:#bbffd2; color:#14201b}
 details { margin-top:10px; border-top:1px solid var(--line); margin-bottom:-10px }

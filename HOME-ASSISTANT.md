@@ -17,7 +17,7 @@ panel_custom:
     sidebar_title: Casa Pixel
     sidebar_icon: mdi:home-heart
     url_path: casa-pixel
-    module_url: /local/casa-pixel/v3/ha-panel.js
+    module_url: /local/casa-pixel/v4/ha-panel.js
     require_admin: true
 ```
 

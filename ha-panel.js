@@ -4,7 +4,7 @@ import { MAP, defaultObjects } from './js/house.js';
 import { createScene } from './js/scene.js';
 import { ISO_W, ISO_H } from './js/iso.js?v=ha1';
 import { equipment, icon, markerLayer } from './js/equipment.js';
-import { resolveDevice, environment, online, keepLink } from './js/ha-state.js';
+import { resolveDevice, environment, online, keepLink, ovenSensors } from './js/ha-state.js';
 
 const W = MAP[0].length * T, H = MAP.length * T;
 const view = { ox: 0, oy: 0, z: 1 };
@@ -55,6 +55,11 @@ class CasaPixel extends HTMLElement {
               <div class="row"><h2 id="name"></h2><span id="room"></span></div>
               <p id="reading" aria-live="polite"></p>
               <p id="setpoint" hidden></p>
+              <dl id="oven-detail" hidden>
+                <div><dt>Temperatura interior</dt><dd id="cavity"></dd></div>
+                <div><dt>Porta</dt><dd id="door"></dd></div>
+                <div><dt>Progresso</dt><dd id="progress"></dd></div>
+              </dl>
               <button class="primary" id="inspect" type="button" hidden>Ver no Home Assistant</button>
               <a class="primary" href="/todo" id="list" hidden>Abrir lista de compras →</a>
               <a class="primary" id="keep" target="_blank" rel="noopener noreferrer" hidden>Abrir no Google Keep ↗</a>
@@ -279,6 +284,12 @@ class CasaPixel extends HTMLElement {
     $('setpoint').hidden = !showTarget;
     $('setpoint').textContent = showTarget
       ? 'Temperatura definida · ' + temperature(attrs.temperature, ha.config.unit_system.temperature) : '';
+    const oven = connected && selected.key === 'k_oven' ? ovenSensors(entity, states, ha.entities) : {};
+    for (const key of ['cavity', 'door', 'progress']) {
+      $(key).parentElement.hidden = !oven[key];
+      $(key).textContent = oven[key] ? ha.formatEntityState(oven[key]) : '';
+    }
+    $('oven-detail').hidden = !oven.cavity && !oven.door && !oven.progress;
     const fridge = selected.key === 'fridge';
     $('keep-settings').hidden = !fridge;
     $('keep').hidden = !fridge || !this.keep;

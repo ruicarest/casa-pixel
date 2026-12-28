@@ -25,12 +25,31 @@ export function resolveDevice(item, states, preference) {
   const describe = e => e.entity_id + ' ' + (e.attributes.friendly_name || '');
   const matching = options.filter(e => match[item.key].test(describe(e)));
   const target = item.key === 'k_oven'
-    ? matching.filter(e => /operation.state|estado.de.funcionamento/i.test(describe(e)))
+    ? matching.filter(e => /operation.state|estado.de.funcionamento|estado.da.opera[çc][aã]o/i.test(describe(e)))
     : matching;
   // Never substitute another appliance if the assigned one drops off the network.
   const entity = preference ? options.find(e => e.entity_id === preference)
     : target.length === 1 ? target[0] : undefined;
   return { entity, options, linked: !!entity || !!preference };
+}
+
+// Only use sensor siblings of the selected oven. Never mix readings from different appliances.
+export function ovenSensors(operation, states, registry = {}) {
+  if (!online(operation)) return {};
+  const id = operation.entity_id;
+  const prefix = id.match(/^(sensor\..+_)(?:operation_state|estado_da_operacao|estado_de_funcionamento)$/)?.[1];
+  if (!prefix) return {};
+  const device = registry[id]?.device_id;
+  function sibling(...names) {
+    const matches = names.map(name => states[prefix + name]).filter(sensor =>
+      online(sensor) && (!device || registry[sensor.entity_id]?.device_id === device));
+    return matches.length === 1 ? matches[0] : undefined;
+  }
+  return {
+    door: sibling('porta', 'door', 'door_state'),
+    cavity: sibling('temperatura_atual_da_cavidade_do_forno', 'oven_current_cavity_temperature', 'current_cavity_temperature'),
+    progress: sibling('progresso_do_programa', 'program_progress'),
+  };
 }
 
 export function environment(sun, weather) {

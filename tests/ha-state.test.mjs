@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { environment, online, resolveDevice } from '../js/ha-state.js';
+import { environment, online, resolveDevice, ovenSensors } from '../js/ha-state.js';
 import { equipment } from '../js/equipment.js';
 import { defaultObjects } from '../js/house.js';
 
@@ -51,6 +51,25 @@ test('oven is restricted to sensors', () => {
   const states = [entity('sensor.oven_operation_state'),entity('switch.oven'),entity('sensor.oven_temperature')];
   assert.equal(match('k_oven',states).entity,states[0]);
   assert.equal(match('k_oven',states,'switch.oven').entity,undefined);
+});
+test('Portuguese oven shows only available readings from the selected oven', () => {
+  const operation = entity('sensor.forno_a_estado_da_operacao','inactive');
+  const door = entity('sensor.forno_a_porta','closed');
+  const cavity = entity('sensor.forno_a_temperatura_atual_da_cavidade_do_forno','25');
+  const progress = entity('sensor.forno_a_progresso_do_programa','unavailable');
+  const states = Object.fromEntries([operation,door,cavity,progress,entity('sensor.forno_b_porta','open'),
+    entity('switch.forno_a_potencia')].map(e=>[e.entity_id,e]));
+  assert.equal(match('k_oven',states).entity,operation);
+  assert.deepEqual(ovenSensors(operation,states),{door,cavity,progress:undefined});
+  const registry = {[operation.entity_id]: {device_id:'a'}, [door.entity_id]: {device_id:'b'}};
+  assert.equal(ovenSensors(operation,states,registry).door,undefined);
+  assert.deepEqual(ovenSensors(door,states),{});
+  const other = entity('sensor.forno_b_estado_da_operacao','run');
+  states[other.entity_id] = other;
+  assert.equal(match('k_oven',states).linked,false);
+  assert.equal(ovenSensors(other,states).cavity,undefined);
+  assert.equal(ovenSensors(other,states).door.state,'open');
+  assert.deepEqual(ovenSensors({...operation,state:'unavailable'},states),{});
 });
 test('ambient light and rain come from HA with sensible fallbacks', () => {
   const env = environment(entity('sun.sun','below_horizon',{elevation:-35}),entity('weather.home','pouring',{temperature:12}));

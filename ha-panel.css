@@ -78,3 +78,12 @@ nav button[aria-pressed=true] {background:#423340; box-shadow:inset 3px 0 var(--
 #save-status {font-size:13px; color:var(--gold); margin:4px 0}
 #keep-form p {font-size:13px; color:var(--sub)}
 #connect {color:#b4edc8; font-size:14px}
+#players {display:block; margin-top:12px}
+#player {padding:10px 6px; min-height:44px}
+#players:not([hidden]) + #reading {font-size:15px; margin-bottom:13px}
+#remote {display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:13px}
+#remote button {min-height:44px; justify-content:center; border-radius:9px; font-size:14px; background:#43344c; touch-action:manipulation}
+#remote button:nth-child(even) {font-size:22px}
+#remote button:nth-child(5) {background:#ffe19b; color:#291d29; font-weight:bold}
+#remote button:active {background:#94e7b5; color:#19291e}
+#remote-status:not(:empty) {font-size:13px; margin:4px 0 8px; color:var(--gold)}

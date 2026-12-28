@@ -2,6 +2,7 @@
 export const equipment = [
   { key: 'fridge', name: 'Lista de compras', room: 'Cozinha', icon: 'cart', domains: ['todo'] },
   { key: 'k_oven', name: 'Forno', room: 'Cozinha', icon: 'oven', domains: ['sensor', 'binary_sensor'], setup: 'Home Connect' },
+  { key: 'tv_south', name: 'Multimédia', room: 'Sala', icon: 'tv', domains: ['media_player'], setup: 'Google Cast' },
   { key: 'vacuum', name: 'Aspirador', room: 'Despensa', icon: 'robot', domains: ['vacuum'], setup: 'Roborock' },
   { key: 'dehumidifier', name: 'Desumidificador', room: 'Closet', icon: 'drop', domains: ['humidifier'], setup: 'Comfee / Midea' },
   { key: 'office', name: 'Luz', room: 'Quarto do meio', icon: 'bulb', domains: ['light'], setup: 'Zigbee (ZHA)' },
@@ -10,6 +11,7 @@ export const equipment = [
 ];
 
 const shapes = {
+  tv: 'M2 5h20v13H2z M8 21h8 M12 18v3 M10 9l4 2.5L10 14z',
   cart: 'M2 4h3l3 12h11l3-9H6 M11 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0 M20 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
   oven: 'M4 3h16v18H4z M4 9h16 M8 13h8 M8 6h.1 M12 6h.1 M16 6h.1',
   robot: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M14 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M9 17h6',

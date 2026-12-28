@@ -17,7 +17,7 @@ panel_custom:
     sidebar_title: Casa Pixel
     sidebar_icon: mdi:home-heart
     url_path: casa-pixel
-    module_url: /local/casa-pixel/v4/ha-panel.js
+    module_url: /local/casa-pixel/v5/ha-panel.js
     require_admin: true
 ```
 
@@ -26,6 +26,7 @@ The public navigation target is the standard local Home Assistant hostname. The 
 ## Using the panel
 
 - Select an icon or a row. A matching entity opens the normal HA controls via its more-info dialog. No tap on the floor plan changes appliance state. The oven selector only accepts sensors.
+- The TV marker opens the media player selector. Pick a Cast player for media controls or an Android TV Remote player for its directional pad. Remote keys are available only for a single matching remote on the selected device. Selecting the marker or a player never sends a command.
 - The aspirator icon is a fixed map anchor, not a live location. The light is anchored to the desk in the middle room. AC stays in the list until its position is known.
 - If the automatic match is ambiguous, pick the right entity in the association menu. Overrides are stored per HA user in the current browser.
 - The heater uses the thermostat from the manufacturer's Xiaomi Home integration (`xiaomi_home`). Alarm and child-lock switches are excluded. The detail view shows the room reading and target temperature separately.

@@ -11,7 +11,22 @@ const match = {
   k_oven: /oven|forno/i,
 };
 
-export function resolveDevice(item, states, preference) {
+// A TV may expose independent Cast and Android TV players. Only pair a remote
+// through its device registry entry, never by similar names or room.
+export function playerInfo(player, states, registry = {}, devices = {}) {
+  const entry = registry[player?.entity_id];
+  const device = entry?.device_id && devices[entry.device_id];
+  const name = player?.attributes?.friendly_name || player?.entity_id || '';
+  const kind = { cast: 'Cast', androidtv_remote: 'Comando' }[entry?.platform];
+  const title = [device?.model || name, kind].filter(Boolean).join(' · ');
+  const remotes = entry?.platform === 'androidtv_remote' && entry.device_id ? Object.values(states).filter(e =>
+    e.entity_id.startsWith('remote.') &&
+    registry[e.entity_id]?.platform === 'androidtv_remote' &&
+    registry[e.entity_id]?.device_id === entry.device_id) : [];
+  return { name, title, remote: remotes.length === 1 ? remotes[0] : undefined };
+}
+
+export function resolveDevice(item, states, preference, registry = {}) {
   const options = Object.values(states).filter(e => {
     if (!item.domains.includes(e.entity_id.split('.')[0])) return false;
     // Keep heating-only thermostats separate from AC, even in the manual picker.
@@ -22,6 +37,12 @@ export function resolveDevice(item, states, preference) {
     }
     return true;
   });
+  if (item.key === 'tv_south') {
+    const remotes = options.filter(e => registry[e.entity_id]?.platform === 'androidtv_remote');
+    const entity = preference ? options.find(e => e.entity_id === preference)
+      : remotes.length === 1 ? remotes[0] : options.length === 1 ? options[0] : undefined;
+    return { entity, options, linked: !!preference || options.length > 0 };
+  }
   const describe = e => e.entity_id + ' ' + (e.attributes.friendly_name || '');
   const matching = options.filter(e => match[item.key].test(describe(e)));
   const target = item.key === 'k_oven'

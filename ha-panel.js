@@ -4,7 +4,7 @@ import { MAP, defaultObjects } from './js/house.js';
 import { createScene } from './js/scene.js';
 import { ISO_W, ISO_H } from './js/iso.js?v=ha1';
 import { equipment, icon, markerLayer } from './js/equipment.js';
-import { resolveDevice, environment, online, keepLink, ovenSensors } from './js/ha-state.js';
+import { resolveDevice, environment, online, keepLink, ovenSensors, playerInfo } from './js/ha-state.js';
 
 const W = MAP[0].length * T, H = MAP.length * T;
 const view = { ox: 0, oy: 0, z: 1 };
@@ -14,6 +14,11 @@ const flows = {vacuum: 'roborock', k_oven: 'home_connect', dehumidifier: 'midea'
 const temperature = (value, units) => value.toLocaleString('pt-PT') + ' ' + units;
 const keepKey = 'casa_pixel_keep';
 const label = entity => entity.attributes.friendly_name || entity.entity_id;
+const remoteKeys = [
+  ['BACK', 'Voltar'], ['DPAD_UP', '↑', 'Cima'], ['HOME', 'Início'],
+  ['DPAD_LEFT', '←', 'Esquerda'], ['DPAD_CENTER', 'OK'], ['DPAD_RIGHT', '→', 'Direita'],
+  ['VOLUME_DOWN', 'Vol −', 'Diminuir volume'], ['DPAD_DOWN', '↓', 'Baixo'], ['VOLUME_UP', 'Vol +', 'Aumentar volume'],
+];
 
 class CasaPixel extends HTMLElement {
   constructor() {
@@ -53,7 +58,10 @@ class CasaPixel extends HTMLElement {
           <aside>
             <section id="detail">
               <div class="row"><h2 id="name"></h2><span id="room"></span></div>
+              <label id="players" hidden>Dispositivo e ligação<select id="player"></select></label>
               <p id="reading" aria-live="polite"></p>
+              <div id="remote" role="group" aria-label="Comando da televisão" hidden></div>
+              <p id="remote-status" role="status"></p>
               <p id="setpoint" hidden></p>
               <dl id="oven-detail" hidden>
                 <div><dt>Temperatura interior</dt><dd id="cavity"></dd></div>
@@ -121,8 +129,17 @@ class CasaPixel extends HTMLElement {
     $('weather').onclick = () => this.inspect(this.weather);
     $('sun').onclick = () => this.inspect(this.sun);
     $('inspect').onclick = () => this.inspect(this.readings[this.selected.key].entity);
-    $('entity').onchange = () => {
-      const value = $('entity').value;
+    for (const [command, text, title] of remoteKeys) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = text;
+      if (title) button.setAttribute('aria-label', title);
+      button.onclick = () => this.sendKey(command);
+      $('remote').append(button);
+    }
+    $('entity').onchange = $('player').onchange = ev => {
+      const value = ev.target.value;
+      $('remote-status').textContent = '';
       if (value) this.prefs[this.selected.key] = value;
       else delete this.prefs[this.selected.key];
       try { localStorage.setItem(this.prefKey, JSON.stringify(this.prefs)); } catch { /* session only */ }
@@ -210,6 +227,7 @@ class CasaPixel extends HTMLElement {
     this.el('settings').open = false;
     this.el('keep-settings').open = false;
     this.el('save-status').textContent = '';
+    this.el('remote-status').textContent = '';
     this.update();
     const detail = this.el('detail');
     if (detail.getBoundingClientRect().bottom > innerHeight || detail.getBoundingClientRect().top < 0)
@@ -220,6 +238,21 @@ class CasaPixel extends HTMLElement {
     if (entity && this.ha?.connected !== false) this.dispatchEvent(new CustomEvent('hass-more-info', {
       bubbles: true, composed: true, detail: { entityId: entity.entity_id },
     }));
+  }
+
+  async sendKey(command) {
+    const ha = this.ha;
+    if (this.selected.key !== 'tv_south' || !ha || ha.connected === false) return;
+    const player = this.readings.tv_south.entity;
+    const { remote } = playerInfo(player, ha.states, ha.entities, ha.devices);
+    if (!online(remote) || !online(player)) return;
+    this.el('remote-status').textContent = '';
+    try {
+      await ha.callService('remote', 'send_command', { entity_id: remote.entity_id, command });
+    } catch {
+      if (this.selected.key === 'tv_south' && this.readings.tv_south.entity?.entity_id === player.entity_id)
+        this.el('remote-status').textContent = 'Não foi possível enviar o comando.';
+    }
   }
 
   update() {
@@ -244,7 +277,7 @@ class CasaPixel extends HTMLElement {
     const selected = this.selected;
     this.readings = {};
     for (const item of equipment) {
-      const reading = resolveDevice(item, states, this.prefs[item.key]);
+      const reading = resolveDevice(item, states, this.prefs[item.key], ha.entities);
       this.readings[item.key] = reading;
       if (item.key === 'fridge' && this.keep) {
         reading.entity = null;
@@ -254,7 +287,9 @@ class CasaPixel extends HTMLElement {
       let status = 'Por associar';
       if (item.key === 'fridge' && this.keep) status = 'Google Keep';
       else if (linked) {
-        status = !connected ? 'Sem ligação' : !online(entity) ? 'Indisponível'
+        status = !connected ? 'Sem ligação'
+          : item.key === 'tv_south' && !entity && !this.prefs[item.key] ? reading.options.length + ' leitores'
+          : !online(entity) ? 'Indisponível'
           : item.key === 'fridge' ? (entity.state === '1' ? '1 artigo' : entity.state + ' artigos')
           : ha.formatEntityState(entity);
       }
@@ -297,7 +332,16 @@ class CasaPixel extends HTMLElement {
       $('keep').href = this.keep.url;
       $('reading').textContent = this.keep.title;
     } else $('keep').removeAttribute('href');
-    $('settings').hidden = !!(fridge && this.keep);
+    const media = selected.key === 'tv_south';
+    $('players').hidden = !media || !options.length;
+    $('settings').hidden = !!(fridge && this.keep) || media;
+    $('remote').hidden = true;
+    if (media) {
+      const { remote, name } = playerInfo(entity, states, ha.entities, ha.devices);
+      $('remote').hidden = !connected || !online(entity) || !online(remote);
+      if (entity) $('reading').textContent = [name, status].join(' · ');
+      else if (!options.length && !linked) $('reading').textContent = 'Sem leitores disponíveis';
+    }
     $('list').hidden = !fridge || !connected || !entity;
     if (fridge && entity) $('list').href = '/todo?entity_id=' + encodeURIComponent(entity.entity_id);
     const domain = flows[selected.key];
@@ -307,16 +351,22 @@ class CasaPixel extends HTMLElement {
       $('connect').textContent = 'Configurar ' + selected.setup + ' →';
     }
     $('inspect').hidden = selected.key === 'fridge' || !entity || !connected;
-    $('inspect').textContent = selected.key === 'k_oven' ? 'Ver sensor →' : 'Abrir controlos →';
+    $('inspect').textContent = selected.key === 'k_oven' ? 'Ver sensor →' : media ? 'Abrir leitor →' : 'Abrir controlos →';
     const pref = this.prefs[selected.key];
-    const choices = [['', 'Automático'], ...options.map(e => [e.entity_id, label(e) + ' · ' + e.entity_id])];
+    const choices = media ? options.map(e => {
+      const info = playerInfo(e, states, ha.entities, ha.devices);
+      const title = info.title.includes(info.name) ? info.title : info.title + ' · ' + info.name;
+      return [e.entity_id, title];
+    }) : [['', 'Automático'], ...options.map(e => [e.entity_id, label(e) + ' · ' + e.entity_id])];
+    if (media && !entity && !pref) choices.unshift(['', 'Escolhe um leitor']);
     if (pref && !entity) choices.push([pref, 'Indisponível · ' + pref]);
-    const signature = JSON.stringify([selected.key, pref, choices]);
+    const signature = JSON.stringify([selected.key, pref, entity?.entity_id, choices]);
     if (signature !== this.choiceKey) {
       this.choiceKey = signature;
-      $('entity').replaceChildren(...choices.map(([value, name]) => new Option(name, value)));
-      $('entity').value = pref || '';
-      $('entity').disabled = choices.length === 1;
+      const select = $(media ? 'player' : 'entity');
+      select.replaceChildren(...choices.map(([value, name]) => new Option(name, value)));
+      select.value = pref || (media && entity ? entity.entity_id : '');
+      select.disabled = choices.length <= 1;
     }
     $('settings').querySelector('summary').textContent = linked ? 'Associação' : 'Associar equipamento';
     $('guide').textContent = entity ? 'Entidade atual · ' + entity.entity_id :

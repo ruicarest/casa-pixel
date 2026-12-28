@@ -808,7 +808,7 @@ export const SPRITES = {
     },
   },
 
-  // --- Rui's plants ---
+  // --- Plants ---
   zz: { // ZZ plant in the white pot with a face
     w: 14, h: 20, plant: true, fine: true, label: 'Zamioculca', draw(c, dry) {
       const L = dry ? LEAF.dry : LEAF.ok;
@@ -865,7 +865,7 @@ export const SPRITES = {
     },
   },
 
-  // --- Rui's plant groups ---
+  // --- Plant groups ---
   plant_tables: { // three round grey side tables by the balcony window, plus the low white shelf
     w: 44, h: 40, group: true, fine: true, label: 'Mesas de plantas', draw(c, dry) {
       const L = dry ? LEAF.dry : LEAF.ok;

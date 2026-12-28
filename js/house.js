@@ -1,4 +1,4 @@
-// Fração I (T3B) — Passeio da Quinta do Sol, redrawn from the "planta tipo" at roughly 0.5 m per tile.
+// Apartment layout, drawn at roughly 0.5 m per tile.
 // Orientation matches the plan with the stair core at the top: bedrooms on the right, living room bottom-left.
 // To change the house: edit MAP (one character = one 16px tile), ROOMS and defaultObjects().
 //

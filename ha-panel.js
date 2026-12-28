@@ -10,7 +10,8 @@ const W = MAP[0].length * T, H = MAP.length * T;
 const view = { ox: 0, oy: 0, z: 1 };
 const url = file => new URL(file, import.meta.url).href;
 const publicSite = 'https://ruicarest.github.io/casa-pixel/';
-const flows = {vacuum: 'roborock', k_oven: 'home_connect', dehumidifier: 'midea', office: 'zha'};
+const flows = {vacuum: 'roborock', k_oven: 'home_connect', dehumidifier: 'midea', office: 'zha', heater: 'xiaomi_home'};
+const temperature = (value, units) => value.toLocaleString('pt-PT') + ' ' + units;
 const keepKey = 'casa_pixel_keep';
 const label = entity => entity.attributes.friendly_name || entity.entity_id;
 
@@ -53,6 +54,7 @@ class CasaPixel extends HTMLElement {
             <section id="detail">
               <div class="row"><h2 id="name"></h2><span id="room"></span></div>
               <p id="reading" aria-live="polite"></p>
+              <p id="setpoint" hidden></p>
               <button class="primary" id="inspect" type="button" hidden>Ver no Home Assistant</button>
               <a class="primary" href="/todo" id="list" hidden>Abrir lista de compras →</a>
               <a class="primary" id="keep" target="_blank" rel="noopener noreferrer" hidden>Abrir no Google Keep ↗</a>
@@ -268,11 +270,15 @@ class CasaPixel extends HTMLElement {
     const attrs = entity?.attributes;
     const extra = [];
     if (connected && online(entity)) {
-      if (attrs.current_temperature != null) extra.push(attrs.current_temperature + ' ' + ha.config.unit_system.temperature);
+      if (attrs.current_temperature != null) extra.push(temperature(attrs.current_temperature, ha.config.unit_system.temperature));
       if (attrs.current_humidity != null) extra.push(attrs.current_humidity + '% HR');
       if (entity.state === 'on' && attrs.brightness != null) extra.push(Math.round(attrs.brightness * 100 / 255) + '%');
     }
     $('reading').textContent = [status, ...extra].join(' · ');
+    const showTarget = selected.key === 'heater' && connected && online(entity) && attrs.temperature != null;
+    $('setpoint').hidden = !showTarget;
+    $('setpoint').textContent = showTarget
+      ? 'Temperatura definida · ' + temperature(attrs.temperature, ha.config.unit_system.temperature) : '';
     const fridge = selected.key === 'fridge';
     $('keep-settings').hidden = !fridge;
     $('keep').hidden = !fridge || !this.keep;

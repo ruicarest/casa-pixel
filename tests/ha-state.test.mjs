@@ -30,6 +30,23 @@ test('ambiguous matches, missing devices and unrelated switches stay unbound', (
   assert.equal(match('office',states,'switch.garage').entity,undefined);
   assert.equal(online(entity('vacuum.rob','unavailable')),false);
 });
+test('heater binds only to the thermostat, never to its lock, alarm or a different Xiaomi device', () => {
+  const thermostat = entity('climate.zhimi_example', 'off', {
+    friendly_name: 'Aquecedor  Heater', hvac_modes: ['off', 'heat'],
+  });
+  const others = [
+    entity('switch.zhimi_alarm', 'off', {friendly_name: 'Aquecedor Alarm'}),
+    entity('switch.zhimi_lock', 'on', {friendly_name: 'Aquecedor Physical Control Locked'}),
+    entity('climate.xiaomi_ac', 'off', {hvac_modes: ['off', 'cool']}),
+  ];
+  assert.equal(match('heater',others).linked,false);
+  const reading = match('heater',[...others,thermostat]);
+  assert.equal(reading.entity,thermostat);
+  assert.deepEqual(reading.options,[thermostat]);
+  assert.equal(match('heater',others,'switch.zhimi_lock').entity,undefined);
+  assert.equal(match('ac',[thermostat]).options.length,0);
+  assert.equal(match('heater',[thermostat,entity('climate.space_heater')]).linked,false);
+});
 test('oven is restricted to sensors', () => {
   const states = [entity('sensor.oven_operation_state'),entity('switch.oven'),entity('sensor.oven_temperature')];
   assert.equal(match('k_oven',states).entity,states[0]);

@@ -17,7 +17,7 @@ panel_custom:
     sidebar_title: Casa Pixel
     sidebar_icon: mdi:home-heart
     url_path: casa-pixel
-    module_url: /local/casa-pixel/v2/ha-panel.js
+    module_url: /local/casa-pixel/v3/ha-panel.js
     require_admin: true
 ```
 
@@ -28,5 +28,6 @@ The public navigation target is the standard local Home Assistant hostname. The 
 - Select an icon or a row. A matching entity opens the normal HA controls via its more-info dialog. No tap on the floor plan changes appliance state. The oven selector only accepts sensors.
 - The aspirator icon is a fixed map anchor, not a live location. The light is anchored to the desk in the middle room. AC stays in the list until its position is known.
 - If the automatic match is ambiguous, pick the right entity in the association menu. Overrides are stored per HA user in the current browser.
+- The heater uses the thermostat from the manufacturer's Xiaomi Home integration (`xiaomi_home`). Alarm and child-lock switches are excluded. The detail view shows the room reading and target temperature separately.
 - The fridge can link to a Google Keep list. Save the direct note URL and title from the private panel. They are stored through Home Assistant frontend user data, never in the published files. Google Keep manages sharing and login. This is a shortcut, not a sync or import. Clearing the link restores the internal HA list.
 - To test the state mapping with Node 22.7+ run `node --test tests/*.mjs`. Serve the public app via HTTP for manual checks of both canvases, plant selection, zoom, and equipment links.

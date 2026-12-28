@@ -5,7 +5,7 @@ export const equipment = [
   { key: 'vacuum', name: 'Aspirador', room: 'Despensa', icon: 'robot', domains: ['vacuum'], setup: 'Roborock' },
   { key: 'dehumidifier', name: 'Desumidificador', room: 'Closet', icon: 'drop', domains: ['humidifier'], setup: 'Comfee / Midea' },
   { key: 'office', name: 'Luz', room: 'Quarto do meio', icon: 'bulb', domains: ['light'], setup: 'Zigbee (ZHA)' },
-  { key: 'heater', name: 'Aquecedor', room: 'Quarto', icon: 'heat', domains: ['climate', 'switch'], setup: 'Xiaomi Home' },
+  { key: 'heater', name: 'Aquecedor', room: 'Quarto', icon: 'heat', domains: ['climate'], setup: 'Xiaomi Home' },
   { key: 'ac', name: 'Ar condicionado', room: '', icon: 'air', domains: ['climate'], setup: 'Climatização' },
 ];
 

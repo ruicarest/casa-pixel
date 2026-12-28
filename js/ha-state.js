@@ -4,7 +4,7 @@ export const online = entity => !!entity && !['unavailable', 'unknown'].includes
 const match = {
   fridge: /shopping.list|lista.de.compras/i,
   vacuum: /roborock|q10/i,
-  heater: /xiaomi|zhimi|aquecedor|space.heater/i,
+  heater: /aquecedor|(?:^|[\s._-])(?:space[\s._-]?)?heater(?:$|[\s._-])/i,
   office: /ikea|tr.dfri|quarto.do.meio|escrit.rio/i,
   dehumidifier: /dehumidifier|desumidificador|comfee/i,
   ac: /jocel|ar.condicionado/i,
@@ -12,7 +12,16 @@ const match = {
 };
 
 export function resolveDevice(item, states, preference) {
-  const options = Object.values(states).filter(e => item.domains.includes(e.entity_id.split('.')[0]));
+  const options = Object.values(states).filter(e => {
+    if (!item.domains.includes(e.entity_id.split('.')[0])) return false;
+    // Keep heating-only thermostats separate from AC, even in the manual picker.
+    const modes = e.attributes.hvac_modes;
+    if (Array.isArray(modes) && modes.length) {
+      if (item.key === 'ac' && !modes.includes('cool')) return false;
+      if (item.key === 'heater' && !modes.includes('heat')) return false;
+    }
+    return true;
+  });
   const describe = e => e.entity_id + ' ' + (e.attributes.friendly_name || '');
   const matching = options.filter(e => match[item.key].test(describe(e)));
   const target = item.key === 'k_oven'

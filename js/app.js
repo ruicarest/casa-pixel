@@ -1,7 +1,7 @@
-import { equipment, icon, markerLayer } from './equipment.js';
+import { equipment, icon, markerLayer } from './equipment.js?v=16';
 import { ISO_W, ISO_H } from './iso.js?v=ha1';
 import { T, SPRITES } from './sprites.js';
-import { MAP, ROOMS, LAYOUT, defaultObjects, fmtDate } from './house.js';
+import { MAP, ROOMS, LAYOUT, defaultObjects, fmtDate, restoreObject } from './house.js?v=16';
 import { weather, refreshWeather, currentEnv } from './env.js';
 import { createScene } from './scene.js';
 import { getCode, setCode, takeCodeFromUrl, pull, push } from './sync.js';
@@ -16,7 +16,7 @@ const canvas = $('house');
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
-    if (Array.isArray(saved) && saved.length) return saved.filter(o => SPRITES[o.type]);
+    if (Array.isArray(saved) && saved.length) return saved.filter(o => SPRITES[o.type]).map(restoreObject);
   } catch { /* storage unavailable or corrupt: fall back to the default house */ }
   return defaultObjects();
 }
@@ -501,7 +501,7 @@ async function pullNow() {
           const furniture = defaultObjects().filter(o => !o.plant && !isGroup(o));
           const taken = new Set(furniture.map(o => o.id));
           objects = [...furniture, ...theirs.filter(o => o.plant || isGroup(o)).map(o => (taken.has(o.id) ? { ...o, id: `c${o.id}` } : o))];
-        } else objects = theirs;
+        } else objects = theirs.map(restoreObject);
         if (!objects.some(o => o.id === sel.obj)) sel = { obj: null, plant: null };
         cloud.at = remote.at; saveLocal(); refresh();
         if (stale) queuePush();

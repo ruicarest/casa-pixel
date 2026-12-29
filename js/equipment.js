@@ -4,7 +4,7 @@ export const equipment = [
   { key: 'k_oven', name: 'Forno', room: 'Cozinha', icon: 'oven', domains: ['sensor', 'binary_sensor'], setup: 'Home Connect' },
   { key: 'tv_south', name: 'Multimédia', room: 'Sala', icon: 'tv', domains: ['media_player'], setup: 'Google Cast' },
   { key: 'vacuum', name: 'Aspirador', room: 'Despensa', icon: 'robot', domains: ['vacuum'], setup: 'Roborock' },
-  { key: 'dehumidifier', name: 'Desumidificador', room: 'Closet', icon: 'drop', domains: ['humidifier'], setup: 'Comfee / Midea' },
+  { key: 'dehumidifier', name: 'Desumidificador', room: 'Casa de banho', icon: 'drop', domains: ['humidifier'], setup: 'Comfee / Midea' },
   { key: 'office', name: 'Luz', room: 'Quarto do meio', icon: 'bulb', domains: ['light'], setup: 'Zigbee (ZHA)' },
   { key: 'heater', name: 'Aquecedor', room: 'Quarto', icon: 'heat', domains: ['climate'], setup: 'Xiaomi Home' },
   { key: 'ac', name: 'Ar condicionado', room: '', icon: 'air', domains: ['climate'], setup: 'Climatização' },

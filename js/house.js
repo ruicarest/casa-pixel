@@ -7,8 +7,8 @@
 //   back walls: G painted light grey   C small cream tiles   L large light-grey tiles
 //   (w wood boards, k checker and B brick still exist in the tile set but are no longer used)
 
-// Bump when MAP or defaultObjects() change: saved furniture positions are then replaced by the new defaults
-// (plants and their watering history are kept when the page is synced with the cloud).
+// Reserve a layout bump for replacing the whole floor plan. For individual
+// corrections migrate the saved object so local plant history survives too.
 export const LAYOUT = 14;
 
 export const MAP = [
@@ -64,6 +64,15 @@ const plant = (name, species, intervalDays, wateredDaysAgo) => ({
 // One object on the map holding several plants.
 const group = (name, list) => ({ name, plants: list.map((p, i) => ({ id: `${name}-${i}`, ...p })) });
 
+const dehumidifierPosition = [15.375, 16.125];
+
+export function restoreObject(o) {
+  // Only move the former closet default. Keep subsequent manual edits.
+  if (o.type !== 'dehumidifier' || o.x !== 24.8 || o.y !== 2.6) return o;
+  const [x, y] = dehumidifierPosition;
+  return { ...o, x, y, room: 'Casa de banho' };
+}
+
 // x / y are in tiles (top-left corner of the sprite); fractions are allowed.
 // Every room follows photos taken from its door. Plant names and watering intervals are first guesses
 // from those photos, and "last watered" starts as the day the page is first opened.
@@ -115,7 +124,10 @@ export function defaultObjects() {
     ['rug_navy', 16.9, 17.6], ['shower_glass_v', 18.6, 17.2],
     // Closet — L-shaped: the door opens into a nook at the bottom-left; window on the right wall
     ['window_side', 28.2, 3.5],
-    ['clothes_rack', 21, 1.4], ['dresser_white', 23.3, 1.3], ['dehumidifier', 24.8, 2.6], ['storage_box', 25.6, 2.9],
+    ['clothes_rack', 21, 1.4], ['dresser_white', 23.3, 1.3],
+    // Lower bathroom, beside the basin. Keep this slot for stable object IDs.
+    ['dehumidifier', ...dehumidifierPosition],
+    ['storage_box', 25.6, 2.9],
     ['armchair_black', 26.6, 2.3], ['ironing_board', 25.2, 3.9],
     ['desk', 25.5, 5.3], ['office_chair_black', 24.4, 5.5],
     // Escritório — door bottom-left, window on the right wall

@@ -979,7 +979,26 @@ export const SPRITES = {
       box(c, KW, 0, 40, 16, 8); r(c, WHITE, 1, 41.5, 14, 5);
     },
   },
-  shower_glass_v: { // the walk-in shower, long side running front to back
+  bathtub_v: {
+    w: 25, h: 42, front: 4, z3: .62, draw(c) {
+      // White enamel rim, rounded basin, drain and chrome mixer at the short end.
+      box(c, '#bdc6d3', 0, 0, 25, 42);
+      box(c, WHITE, 0, 0, 25, 39);
+      box(c, '#8398a9', 2, 2, 21, 35);
+      r(c, '#8398a9', 3, 3, 19, 33);
+      r(c, '#c6dbe5', 4, 5, 17, 29);
+      r(c, '#c6dbe5', 5, 4, 15, 31);
+      r(c, '#deedf1', 5, 7, 15, 26);
+      r(c, '#deedf1', 6, 6, 13, 28);
+      r(c, WHITE, 5, 12, 1, 16); r(c, WHITE, 6, 30, 1, 2);
+      r(c, '#8699a7', 11, 9, 3, 3); r(c, WHITE, 12, 10, 1, 1);
+      r(c, '#586170', 8, 1, 9, 2); r(c, STEEL, 9, 1, 7, 1);
+      r(c, '#586170', 11, 2, 3, 4); r(c, WHITE, 12, 2, 1, 3);
+      r(c, '#c86e66', 7, 1, 2, 1); r(c, '#609bc4', 16, 1, 2, 1);
+      r(c, WHITE, 1, 39, 23, 1);
+    },
+  },
+  shower_glass_v: { // retained for manually positioned showers in saved layouts
     w: 22, h: 28, flat: true, draw(c) {
       box(c, '#dfe6ec', 0, 0, 22, 28); r(c, WHITE, 1.5, 1.5, 19, 25);
       for (let y = 4; y < 26; y += 3) r(c, '#e9eef2', 3, y, 16, .5);
@@ -1216,6 +1235,25 @@ export function drawMap(c, map) {
   for (let ty = 0; ty < map.length; ty++) {
     for (let tx = 0; tx < map[ty].length; tx++) {
       const k = kind(tx, ty), x = tx * T, y = ty * T;
+      // Bathroom thresholds meet the centre line of the partition. Continue the
+      // parquet through the outer half of each opening, including the end return.
+      if (at(tx, ty) === 'g' && at(tx + 1, ty) === 'p' && at(tx, ty - 1) === ' ') {
+        if (at(tx - 1, ty) === 'L') {
+          // Show the opening in front of the tiled return, not a closed wall.
+          copy(x - 8, y, 8, 3, x, y);
+          r(c, LINE, x, y + 3, 8, 1.5);
+          r(c, 'rgba(0,0,0,.2)', x, y + 4.5, 7, 2);
+        }
+        copy(x + T, y, 8, T, x + 8, y);
+        const end = kind(tx + 1, ty + 1) === 'h';
+        if (end) {
+          copy(x + T, y + T - 5, 8, 5, x + 8, y + T);
+          r(c, LINE, x + 7, y + T + 5, 9, 3);
+          face(x + 7, y + T + 8, 9);
+        }
+        r(c, WD, x + 7, y, 2, T + (end ? 5 : 0));
+        r(c, WL, x + 8, y, .5, T + (end ? 5 : 0));
+      }
       if (!k) continue;
       r(c, OUTSIDE, x, y, T, T);
       const below = room(tx, ty + 1) && !isWall(at(tx, ty + 1));
@@ -1223,7 +1261,11 @@ export function drawMap(c, map) {
         if (room(tx, ty - 1) && !isWall(at(tx, ty - 1))) copy(x, y - T, T, T, x, y);
       } else if (k === 'v') {
         // a side that has no room next to it but meets a left-right wall gets a short piece of that wall
-        const stub = (hx, w) => { copy(hx, y - 5, w, 5, hx, y); r(c, LINE, hx, y + 5, w, 3); if (below) face(hx, y + 8, w); };
+        const stub = (hx, w) => {
+          copy(hx, y - 5, w, 5, hx, y);
+          r(c, LINE, hx, y + 5, w, 3);
+          if (below || at(tx + (hx === x ? -1 : 1), ty + 1) === 'g') face(hx, y + 8, w);
+        };
         if (room(tx - 1, ty)) copy(x - 6.5, y, 6.5, T, x, y); else if (joins(kind(tx - 1, ty))) stub(x, 6.5);
         if (room(tx + 1, ty)) { copy(x + T, y, 6.5, T, x + 9.5, y); r(c, 'rgba(0,0,0,.16)', x + 9.5, y, 2, T); }
         else if (joins(kind(tx + 1, ty))) stub(x + 9.5, 6.5);

@@ -20,17 +20,17 @@ export const MAP = [
   ' SS SSSSSSS pppppptt ppppppp ',
   ' SS SSSSSSS ppppp    ppppppp ',
   ' SSSSSSSSSS pppppppppppGGGGG ',
-  ' SS SSSSSSSppppppppp GGGGGGG ',
-  ' GG GGGGGGGGd LLL pp GGppppp ',
-  ' GG GGGGGGGGd LLL pp ppppppp ',
-  ' vv ppppppppp ggggpp ppppppp ',
+  ' SS SSSSSSSpppppppp GGGGGGGG ',
+  ' GG GGGGGGGGd LLL p GGGppppp ',
+  ' GG GGGGGGGGd LLL p pppppppp ',
+  ' vv ppppppppp ggggp pppppppp ',
   ' vv ppppppppp ggg pppppppppp ',
-  ' vv ppppppppp ggg pp GGGGGGG ',
-  ' vvpppppppppp LLL pp GGGGGGG ',
-  ' vvpppppppppp LLLppppppppppp ',
+  ' vv ppppppppp ggg p GGGGGGGG ',
+  ' vvpppppppppp LLL p GGGGGGGG ',
+  ' vvpppppppppp LLLgpppppppppp ',
   ' vv ppppppppp gggg  pppppppp ',
-  ' vv ppppppppp ggggggpppppppp ',
-  ' vv ppppppppp ggggggpppppppp ',
+  ' vv ppppppppp ggggg pppppppp ',
+  ' vv ppppppppp ggggg pppppppp ',
   '                             ',
 ];
 
@@ -40,16 +40,16 @@ export const ROOMS = [
   { name: 'Cozinha', x: 3, y: 5, w: 8, h: 4 },
   { name: 'Despensa', x: 18, y: 4, w: 2, h: 2 },
   { name: 'Entrada', x: 11, y: 5, w: 7, h: 4 },
-  { name: 'Corredor', x: 17, y: 7, w: 3, h: 9 },
+  { name: 'Corredor', x: 17.5, y: 7, w: 2, h: 9.5 },
   { name: 'Varanda', x: 1, y: 11, w: 2, h: 8 },
   { name: 'Sala', x: 3, y: 11, w: 10, h: 8 },
-  { name: 'Casa de banho de serviço', x: 14, y: 11, w: 3, h: 3 },
-  { name: 'Casa de banho', x: 14, y: 16, w: 3, h: 3 },
-  { name: 'Casa de banho', x: 17, y: 16, w: 3, h: 3 }, // the recess under the end of the corridor, where the shower is
+  { name: 'Casa de banho de serviço', x: 14, y: 11, w: 3.5, h: 3 },
+  { name: 'Casa de banho', x: 14, y: 16, w: 3.5, h: 3 },
+  { name: 'Casa de banho', x: 17, y: 16.5, w: 2.5, h: 2.75 }, // bath alcove below the corridor
   { name: 'Closet', x: 20, y: 3, w: 8, h: 4 },
   { name: 'Closet', x: 20, y: 7, w: 3, h: 1 }, // the nook by its door, which cuts a corner out of the escritório
-  { name: 'Escritório', x: 20, y: 9, w: 8, h: 4 },
-  { name: 'Quarto', x: 20, y: 15, w: 8, h: 4 },
+  { name: 'Escritório', x: 19.5, y: 9, w: 8.5, h: 4 },
+  { name: 'Quarto', x: 19.5, y: 15, w: 8.5, h: 4 },
 ];
 
 export const fmtDate = d =>
@@ -65,8 +65,18 @@ const plant = (name, species, intervalDays, wateredDaysAgo) => ({
 const group = (name, list) => ({ name, plants: list.map((p, i) => ({ id: `${name}-${i}`, ...p })) });
 
 const dehumidifierPosition = [15.375, 16.125];
+const bathPosition = [17.8125, 16.5625];
+const matPosition = [16.625, 17.625];
+const wardrobeX = 19.625;
 
 export function restoreObject(o) {
+  // Keep the original IDs and any furniture the user has already moved.
+  if (o.type === 'shower_glass_v' && o.x === 18.6 && o.y === 17.2)
+    return { ...o, type: 'bathtub_v', x: bathPosition[0], y: bathPosition[1] };
+  if (o.type === 'rug_navy' && o.x === 16.9 && o.y === 17.6)
+    return { ...o, x: matPosition[0], y: matPosition[1] };
+  if (o.type === 'wardrobe_side' && o.x === 20 && o.y === 16)
+    return { ...o, x: wardrobeX };
   // Only move the former closet default. Keep subsequent manual edits.
   if (o.type !== 'dehumidifier' || o.x !== 24.8 || o.y !== 2.6) return o;
   const [x, y] = dehumidifierPosition;
@@ -117,11 +127,10 @@ export function defaultObjects() {
     // Casa de banho de serviço — basin on the left wall (its mirror hangs on that wall, which neither view shows), corner shower
     ['vanity_side', 14.03, 10.55], ['rug_peach', 15.6, 11.5], ['shower', 14, 13], ['toilet', 16, 12.6],
     // Casa de banho — basin and tower on the left wall; toilet, bin and basket along the cut-away front wall;
-    // the walk-in shower fills the niche under the end of the corridor (where the plan shows a bathtub); the back of
-    // the quarto's built-in wardrobe is the niche's right wall
+    // The bath runs north to south in the recess beside the bedroom wardrobe.
     ['bath_tower', 14.05, 14.55], ['vanity_side', 14.03, 15.75],
     ['toilet', 14.15, 17.7], ['bin_steel', 15.3, 18.4], ['wicker_basket', 15.9, 18.2],
-    ['rug_navy', 16.9, 17.6], ['shower_glass_v', 18.6, 17.2],
+    ['rug_navy', ...matPosition], ['bathtub_v', ...bathPosition],
     // Closet — L-shaped: the door opens into a nook at the bottom-left; window on the right wall
     ['window_side', 28.2, 3.5],
     ['clothes_rack', 21, 1.4], ['dresser_white', 23.3, 1.3],
@@ -138,11 +147,10 @@ export function defaultObjects() {
     ['kallax_side', 27, 8.5], ['desk_side', 26.5, 11], ['office_chair', 25.5, 11.5],
     ['cabinet_dark', 24, 10.5],
     ['cat', 27.125, 9.5625], // asleep on its bed, on top of the low shelf
-    // Quarto — door top-left; the built-in white wardrobe fills column 20 below the door (it sits in the wall zone,
-    // between the quarto and the shower niche, as on the plan); window on the right wall
+    // Quarto — door top-left, built-in wardrobe against the bath partition, window on the right.
     ['window_side', 28.2, 15.5],
     ['picture', 22.5, 13.5], ['heater', 21, 14.5], ['ladder', 26, 13.5], ['basket', 27, 14.5],
-    ['wardrobe_side', 20, 16], ['rug_grey', 21.5, 15.5], ['bed_sage', 23.5, 16],
+    ['wardrobe_side', wardrobeX, 16], ['rug_grey', 21.5, 15.5], ['bed_sage', 23.5, 16],
     ['nightstand', 22.5, 18], ['nightstand_lamp', 26, 18],
   ];
   return list.map(([type, x, y, extra], i) => ({

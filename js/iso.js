@@ -5,8 +5,8 @@
 // its lower part is the front. Solid sprites are split there and each part is sheared onto the matching face of a box.
 // See-through furniture (tables, chairs, lamps) becomes a cut-out standing parallel to the back wall;
 // plants and the cat stand upright facing you.
-import { T, S, SPRITES, spriteCanvas, drawBubble, drawSelection } from './sprites.js';
-import { MAP } from './house.js';
+import { T, S, SPRITES, spriteCanvas, drawBubble, drawSelection } from './sprites.js?v=17';
+import { MAP } from './house.js?v=17';
 
 const COLS = MAP[0].length, ROWS = MAP.length;
 const FLOOR = 'pSgvtwk', WALLFACE = 'BdGLC';

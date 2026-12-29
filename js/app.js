@@ -1,9 +1,9 @@
-import { equipment, icon, markerLayer } from './equipment.js?v=16';
-import { ISO_W, ISO_H } from './iso.js?v=ha1';
-import { T, SPRITES } from './sprites.js';
-import { MAP, ROOMS, LAYOUT, defaultObjects, fmtDate, restoreObject } from './house.js?v=16';
+import { equipment, icon, markerLayer } from './equipment.js?v=17';
+import { ISO_W, ISO_H } from './iso.js?v=17';
+import { T, SPRITES } from './sprites.js?v=17';
+import { MAP, ROOMS, LAYOUT, defaultObjects, fmtDate, restoreObject } from './house.js?v=17';
 import { weather, refreshWeather, currentEnv } from './env.js';
-import { createScene } from './scene.js';
+import { createScene } from './scene.js?v=17';
 import { getCode, setCode, takeCodeFromUrl, pull, push } from './sync.js';
 
 const KEY = `casa-pixel:v${LAYOUT}`;

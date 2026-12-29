@@ -3,6 +3,7 @@ export const equipment = [
   { key: 'fridge', name: 'Lista de compras', room: 'Cozinha', icon: 'cart', domains: ['todo'] },
   { key: 'k_oven', name: 'Forno', room: 'Cozinha', icon: 'oven', domains: ['sensor', 'binary_sensor'], setup: 'Home Connect' },
   { key: 'tv_south', name: 'Multimédia', room: 'Sala', icon: 'tv', domains: ['media_player'], setup: 'Google Cast' },
+  { key: 'speaker', name: 'Coluna', room: 'Sala', icon: 'speaker', domains: ['media_player'], setup: 'Google Cast', anchor: 'niche_shelves' },
   { key: 'vacuum', name: 'Aspirador', room: 'Despensa', icon: 'robot', domains: ['vacuum'], setup: 'Roborock' },
   { key: 'dehumidifier', name: 'Desumidificador', room: 'Casa de banho', icon: 'drop', domains: ['humidifier'], setup: 'Comfee / Midea' },
   { key: 'office', name: 'Luz', room: 'Quarto do meio', icon: 'bulb', domains: ['light'], setup: 'Zigbee (ZHA)' },
@@ -11,6 +12,7 @@ export const equipment = [
 ];
 
 const shapes = {
+  speaker: 'M6 3h12v18H6z M12 6v1 M16 14a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
   tv: 'M2 5h20v13H2z M8 21h8 M12 18v3 M10 9l4 2.5L10 14z',
   cart: 'M2 4h3l3 12h11l3-9H6 M11 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0 M20 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
   oven: 'M4 3h16v18H4z M4 9h16 M8 13h8 M8 6h.1 M12 6h.1 M16 6h.1',
@@ -22,6 +24,15 @@ const shapes = {
 };
 export function icon(name) {
   return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${shapes[name]}"/></svg>`;
+}
+
+export function markerPoint(item, [x, y, w, h]) {
+  if (item.key === 'speaker') {
+    // The speaker is part of the shelf at (5.5, 29.5). In 2.5D the wall slopes down to the right.
+    const u = 5.5 / 20;
+    return [x + w*u, y + 29.5 + (h - 36)*u];
+  }
+  return [x + w/2, y + h/2];
 }
 
 export function markerLayer(layer, onPick) {
@@ -40,10 +51,12 @@ export function markerLayer(layer, onPick) {
   return function place(objects, projection, bounds, width, height) {
     if (layer.hidden) return;
     for (const pin of pins) {
-      const o = objects.find(o => o.type === (pin.item.key === 'office' ? 'desk_side' : pin.item.key));
+      const target = pin.item.anchor || (pin.item.key === 'office' ? 'desk_side' : pin.item.key);
+      const o = objects.find(o => o.type === target);
       const rect = o && bounds(o);
-      const x = rect && (rect[0] + rect[2] / 2 - projection.ox) * projection.z / width;
-      const y = rect && (rect[1] + rect[3] / 2 - projection.oy) * projection.z / height;
+      const [cx, cy] = rect ? markerPoint(pin.item, rect) : [0, 0];
+      const x = (cx - projection.ox) * projection.z / width;
+      const y = (cy - projection.oy) * projection.z / height;
       const pos = rect && x >= 0 && x <= 1 && y >= 0 && y <= 1 ? x + ',' + y : '-';
       if (pin.last === pos) continue;
       pin.last = pos;

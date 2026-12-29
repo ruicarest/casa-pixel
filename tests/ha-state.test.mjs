@@ -12,8 +12,8 @@ function match(key, states, pref) {
 
 test('map contains the expected objects without saving device states', () => {
   const objs = defaultObjects();
-  for (const {key} of equipment) {
-    if (key !== 'ac') assert.ok(objs.some(o => o.type === (key === 'office' ? 'desk_side' : key)), key);
+  for (const {key,anchor} of equipment) {
+    if (key !== 'ac') assert.ok(objs.some(o => o.type === (anchor || (key === 'office' ? 'desk_side' : key))), key);
   }
   assert.equal(objs.some(o => 'entity_id' in o || 'powered' in o), false);
 });

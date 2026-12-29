@@ -7,6 +7,7 @@ const match = {
   heater: /aquecedor|(?:^|[\s._-])(?:space[\s._-]?)?heater(?:$|[\s._-])/i,
   office: /ikea|tr.dfri|quarto.do.meio|escrit.rio/i,
   dehumidifier: /dehumidifier|desumidificador|comfee/i,
+  speaker: /marshall|acton[ ._]+ii/i,
   ac: /jocel|ar.condicionado/i,
   k_oven: /oven|forno/i,
 };

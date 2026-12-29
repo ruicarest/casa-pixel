@@ -1,9 +1,9 @@
 // Loaded only from Home Assistant's local www directory. The frontend owns authentication.
-import { T, SPRITES } from './js/sprites.js';
-import { MAP, defaultObjects } from './js/house.js';
-import { createScene } from './js/scene.js';
-import { ISO_W, ISO_H } from './js/iso.js?v=ha1';
-import { equipment, icon, markerLayer } from './js/equipment.js';
+import { T, SPRITES } from './js/sprites.js?v=17';
+import { MAP, defaultObjects } from './js/house.js?v=17';
+import { createScene } from './js/scene.js?v=17';
+import { ISO_W, ISO_H } from './js/iso.js?v=17';
+import { equipment, icon, markerLayer } from './js/equipment.js?v=17';
 import { resolveDevice, environment, online, keepLink, ovenSensors, playerInfo } from './js/ha-state.js';
 
 const W = MAP[0].length * T, H = MAP.length * T;
@@ -305,7 +305,7 @@ class CasaPixel extends HTMLElement {
     const lamp = this.readings.office.entity;
     $('pins').classList.toggle('illuminated', connected && lamp?.state === 'on');
     const { entity, options, linked, status } = this.readings[selected.key];
-    $('name').textContent = selected.name;
+    $('name').textContent = (selected.key === 'speaker' && entity?.attributes.friendly_name) || selected.name;
     $('room').textContent = selected.room;
     const attrs = entity?.attributes;
     const extra = [];

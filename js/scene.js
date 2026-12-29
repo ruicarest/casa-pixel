@@ -1,8 +1,8 @@
 // One renderer for the standalone plant tracker and the private Home Assistant panel.
 // Device readings never need to be written to the public app's storage.
-import { T, S, SPRITES, spriteCanvas, drawMap, drawBubble, drawSelection } from './sprites.js';
-import { MAP } from './house.js';
-import { createIso } from './iso.js?v=ha1';
+import { T, S, SPRITES, spriteCanvas, drawMap, drawBubble, drawSelection } from './sprites.js?v=17';
+import { MAP } from './house.js?v=17';
+import { createIso } from './iso.js?v=17';
 
 const W = MAP[0].length * T, H = MAP.length * T;
 const isGroup = o => Array.isArray(o.plants);
